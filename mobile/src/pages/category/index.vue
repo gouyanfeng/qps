@@ -200,9 +200,10 @@ onMounted(async () => {
 function applyPendingCategory() {
   const catId = uni.getStorageSync('pendingCategoryId') as string | undefined
   if (!catId) return
-  uni.removeStorageSync('pendingCategoryId')
   const parent = sideNav.value.find(nav => nav.categoryIds?.includes(catId))
   if (parent) {
+    // 只在成功定位到分类后才消费，避免 onShow 早于分类树就绪时提前清空导致选中失效
+    uni.removeStorageSync('pendingCategoryId')
     activeKey.value = parent.key
     activeFilter.value = catId
     activeTagCode.value = ''
