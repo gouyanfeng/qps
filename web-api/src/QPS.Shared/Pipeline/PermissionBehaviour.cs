@@ -29,7 +29,7 @@ public class PermissionBehaviour<TRequest, TResponse>(
         }
 
         if (httpContext?.User.Identity?.IsAuthenticated == true &&
-            httpContext.User.IsInRole("member") &&
+            httpContext.User.FindFirst("scope")?.Value == "member" &&
             endpoint?.Metadata.GetOrderedMetadata<IAuthorizeData>()
                 .Any(authorize => authorize.Policy == "MallMember") == true)
         {

@@ -8,7 +8,6 @@ using QPS.Shared.Common;
 namespace QPS.Mall.Controllers;
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallController : ControllerBase
 {

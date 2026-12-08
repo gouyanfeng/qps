@@ -8,7 +8,6 @@ using QPS.Shared.Common;
 namespace QPS.Mall.Controllers.Admin;
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/tags")]
 public class MallTagController(IMediator mediator) : ControllerBase
 {

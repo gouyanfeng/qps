@@ -9,7 +9,6 @@ namespace QPS.Mall.Controllers;
 /// 商城数据看板：核心经营指标（固定近 7 天）。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/dashboard")]
 public class MallDashboardController : ControllerBase
 {

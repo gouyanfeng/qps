@@ -9,7 +9,6 @@ using QPS.Shared.Common;
 namespace QPS.Mall.Controllers;
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/coupons")]
 public class MallCouponController : ControllerBase
 {
@@ -77,7 +76,6 @@ public class MallCouponController : ControllerBase
 }
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/member-coupons")]
 public class MallMemberCouponController : ControllerBase
 {

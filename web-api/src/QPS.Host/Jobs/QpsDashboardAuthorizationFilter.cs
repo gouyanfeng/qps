@@ -10,7 +10,7 @@ namespace QPS.Host.Jobs;
 /// <summary>
 /// Hangfire Dashboard 访问控制：
 /// 1. 本机（回环地址）访问始终放行，便于本地调试；
-/// 2. 远程访问凭 ?access_token= 携带的管理端 JWT 放行（要求 admin 角色）——
+/// 2. 远程访问凭 ?access_token= 携带的管理端 JWT 放行（要求 scope=admin）——
 ///    iframe 无法自定义请求头，令牌只能走查询参数，与 SignalR /hubs 同款约定；
 /// 3. 首次用查询参数通过校验后落 HttpOnly Cookie：Dashboard 页面内部的 XHR
 ///    （recurring / stats 等）不会带查询参数，只能靠同源 Cookie 延续授权，
@@ -68,15 +68,14 @@ public sealed class QpsDashboardAuthorizationFilter(JwtOptions jwtOptions) : IDa
         return true;
     }
 
-    /// <summary>校验签名/有效期并要求 admin 角色，输出令牌过期时间供 Cookie 设置。</summary>
+    /// <summary>校验签名/有效期并要求管理端 scope=admin，输出令牌过期时间供 Cookie 设置。</summary>
     private bool TryValidate(string accessToken, out DateTimeOffset? expiresAt)
     {
         expiresAt = null;
         try
         {
-            // 校验规则与 API 主链路一致：只验签名与有效期，要求 admin 角色。
-            // MapInboundClaims 必须关掉：默认映射会把 role 改写成 ClaimTypes.Role 长名，
-            // 导致 RoleClaimType="role" 匹配不到，远程访问恒 401。
+            // 校验规则与 API 主链路一致：只验签名与有效期，要求 scope=admin（管理端令牌）。
+            // MapInboundClaims 关掉，避免自定义 claim（userId/username/scope）被改写成长名。
             var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
             var principal = handler.ValidateToken(
                 accessToken,
@@ -87,12 +86,11 @@ public sealed class QpsDashboardAuthorizationFilter(JwtOptions jwtOptions) : IDa
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
-                    RoleClaimType = "role",
                     NameClaimType = "username"
                 },
                 out var validatedToken);
 
-            if (!principal.IsInRole("admin"))
+            if (principal.FindFirst("scope")?.Value != "admin")
             {
                 return false;
             }

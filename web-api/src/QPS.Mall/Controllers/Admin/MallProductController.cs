@@ -11,7 +11,6 @@ namespace QPS.Mall.Controllers;
 /// 管理端商品与规格维护。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallProductController : ControllerBase
 {

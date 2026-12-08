@@ -11,7 +11,6 @@ namespace QPS.Mall.Controllers;
 /// 管理端活动专题维护（含选品）。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallCampaignController : ControllerBase
 {

@@ -4,7 +4,6 @@
       <section class="drawer-head">
         <div class="head-main">
           <div class="head-top">
-            <el-button class="drawer-close-button" :icon="Close" circle title="关闭详情" @click="emit('update:modelValue', false)" />
             <div class="detail-kicker">基地主体详情</div>
           </div>
           <div class="title-row">
@@ -47,6 +46,7 @@
             <el-button type="danger" plain @click="markCustomerStatus('已流失')">标记流失</el-button>
           </Permission>
           <el-button :icon="Refresh" @click="refreshDetail()">刷新</el-button>
+          <el-button class="drawer-close-button" :icon="Close" circle title="关闭详情" @click="emit('update:modelValue', false)" />
         </div>
       </section>
       <section class="drawer-grid">
