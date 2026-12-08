@@ -72,7 +72,7 @@ public class MallMemberAuthResponse
     public string Phone { get; set; } = string.Empty;
     public string Nickname { get; set; } = string.Empty;
     public string Avatar { get; set; } = string.Empty;
-    public string Role { get; set; } = "member";
+    public string Scope { get; set; } = "member";
     public int AvailablePoints { get; set; }
     public Guid? LevelId { get; set; }
 }

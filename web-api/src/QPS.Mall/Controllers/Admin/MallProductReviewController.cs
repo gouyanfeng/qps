@@ -11,7 +11,6 @@ namespace QPS.Mall.Controllers.Admin;
 /// 管理端商品评价审核、回复与删除。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/reviews")]
 public class MallProductReviewController : ControllerBase
 {

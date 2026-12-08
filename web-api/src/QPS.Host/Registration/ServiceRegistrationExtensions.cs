@@ -267,8 +267,10 @@ public static class ServiceRegistrationExtensions
             options.FallbackPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .Build();
-            options.AddPolicy("AdminOnly", policy => policy.RequireRole("admin"));
-            options.AddPolicy("MallMember", policy => policy.RequireRole("member"));
+            // 端类型用 scope 区分：后台令牌 scope=admin（role 是后台真实业务角色），
+            // 会员体系没有角色表，会员令牌只有 scope=member、不带 role。
+            options.AddPolicy("AdminOnly", policy => policy.RequireClaim("scope", "admin"));
+            options.AddPolicy("MallMember", policy => policy.RequireClaim("scope", "member"));
             options.AddPolicy("AnyUser", policy => policy.RequireAuthenticatedUser());
         });
 

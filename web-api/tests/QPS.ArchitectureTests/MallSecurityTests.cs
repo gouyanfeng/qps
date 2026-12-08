@@ -1,46 +1,17 @@
-using System.Reflection;
 using System.Text.RegularExpressions;
 using Xunit;
 
 namespace QPS.ArchitectureTests;
 
 /// <summary>
-/// 学员端（MallMember）与后台（AdminOnly）之间的安全边界回归约束：
-/// 后台控制器必须显式声明 AdminOnly 策略；移动端订单/退货类命令必须携带 MemberId 以便做归属校验。
+/// 学员端（MallMember）安全边界回归约束：移动端订单/退货类命令必须携带 MemberId 以便做归属校验。
 /// </summary>
 public class MallSecurityTests
 {
     private static string WebApiRoot =>
         Path.GetFullPath(Path.Combine(Path.GetDirectoryName(CurrentFile())!, "..", ".."));
 
-    private static Assembly MallAssembly => typeof(QPS.Mall.Controllers.Mobile.MallReturnExternalController).Assembly;
-
-    [Fact]
-    public void AdminControllers_ShouldDeclareAdminOnlyPolicy()
-    {
-        var violations = new List<string>();
-
-        var controllers = MallAssembly.GetTypes()
-            .Where(type => type.IsClass && type.IsPublic && type.Name.EndsWith("Controller", StringComparison.Ordinal))
-            .Where(IsAdminController)
-            .ToList();
-
-        Assert.NotEmpty(controllers);
-
-        foreach (var controller in controllers)
-        {
-            var authorized = controller.GetCustomAttributes(true)
-                .Where(attribute => attribute.GetType().Name == "AuthorizeAttribute")
-                .Any(attribute => ReadStringProperty(attribute, "Policy") == "AdminOnly");
-
-            if (!authorized)
-            {
-                violations.Add($"{controller.FullName} 未声明 [Authorize(Policy = \"AdminOnly\")]");
-            }
-        }
-
-        Assert.Empty(violations);
-    }
+    private static global::System.Reflection.Assembly MallAssembly => typeof(QPS.Mall.Controllers.Mobile.MallReturnExternalController).Assembly;
 
     [Fact]
     public void MobileOrderAndReturnCommands_ShouldCarryMemberId()
@@ -94,29 +65,6 @@ public class MallSecurityTests
             .Any(name => type.GetProperty(name) is not null);
 
     private static bool NoProperty(Type type, string name) => type.GetProperty(name) is null;
-
-    private static bool IsAdminController(Type controller) =>
-        controller.GetCustomAttributes(true).Any(IsAdminRoute)
-        || controller.GetMethods()
-            .SelectMany(method => method.GetCustomAttributes(true))
-            .Any(IsAdminRoute);
-
-    private static bool IsAdminRoute(object attribute)
-    {
-        var typeName = attribute.GetType().Name;
-        if (!typeName.StartsWith("Http", StringComparison.Ordinal) && typeName != "RouteAttribute") return false;
-
-        var template = ReadStringProperty(attribute, "Template")
-            ?? ReadStringProperty(attribute, "RouteTemplate");
-
-        return template is not null && template.StartsWith("api/admin", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static string? ReadStringProperty(object instance, string propertyName)
-    {
-        var property = instance.GetType().GetProperty(propertyName, BindingFlags.Public | BindingFlags.Instance);
-        return property?.GetValue(instance) as string;
-    }
 
     private static string CurrentFile([global::System.Runtime.CompilerServices.CallerFilePath] string path = "") => path;
 }

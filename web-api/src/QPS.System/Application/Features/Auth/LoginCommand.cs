@@ -55,16 +55,19 @@ public class LoginHandler : IRequestHandler<LoginCommand, LoginResponse>
             cancellationToken
         );
 
-        // 获取用户角色
-        var role = await _dbContext.SystemRoles
+        // 获取用户角色：查不到角色时拒绝登录，不再兜底为 admin（避免提权）
+        var roleCode = await _dbContext.SystemRoles
             .Where(r => r.Id == user.RoleId)
             .Select(r => r.Code)
             .FirstOrDefaultAsync(cancellationToken);
 
-        var roleCode = role ?? "admin";
+        if (string.IsNullOrWhiteSpace(roleCode))
+        {
+            throw new BusinessException(403, "用户角色不存在，请联系管理员");
+        }
 
         // 生成JWT令牌
-        var token = _jwtGenerator.GenerateToken(user.Id, user.Username, roleCode);
+        var token = _jwtGenerator.GenerateAdminToken(user.Id, user.Username, roleCode);
 
         // 返回登录响应
         return new LoginResponse

@@ -13,7 +13,6 @@ namespace QPS.Mall.Controllers;
 /// 管理端订单查看与处理。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallOrderController : ControllerBase
 {

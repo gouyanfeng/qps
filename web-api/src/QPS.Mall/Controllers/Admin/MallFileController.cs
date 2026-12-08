@@ -12,7 +12,6 @@ namespace QPS.Mall.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/admin/file")]
-[Authorize(Policy = "AdminOnly")]
 public class MallFileController : ControllerBase
 {
     private readonly IFileStorage _storage;

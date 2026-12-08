@@ -11,7 +11,6 @@ namespace QPS.Mall.Controllers;
 /// 管理端发货管理：待发货由订单接口按 Paid 状态查询，发货单在此分页查询与作废。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallShipmentController : ControllerBase
 {

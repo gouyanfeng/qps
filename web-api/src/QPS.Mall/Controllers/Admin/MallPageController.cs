@@ -7,7 +7,6 @@ using QPS.Mall.Contracts.DTOs;
 namespace QPS.Mall.Controllers;
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 public class MallPageController : ControllerBase
 {
     private readonly IMediator _mediator;

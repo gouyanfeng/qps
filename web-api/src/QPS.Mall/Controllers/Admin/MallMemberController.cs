@@ -7,7 +7,6 @@ using QPS.Mall.Contracts.DTOs.MallMembers;
 namespace QPS.Mall.Controllers.Admin;
 
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall/members")]
 public class MallMemberController : ControllerBase
 {

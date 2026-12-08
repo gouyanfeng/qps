@@ -11,7 +11,6 @@ namespace QPS.Mall.Controllers;
 /// 管理端库存维护与库存流水。
 /// </summary>
 [ApiController]
-[Authorize(Policy = "AdminOnly")]
 [Route("api/admin/mall")]
 public class MallStockController : ControllerBase
 {

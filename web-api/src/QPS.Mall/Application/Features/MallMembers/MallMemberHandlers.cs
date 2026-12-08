@@ -204,7 +204,7 @@ public class MallMemberHandlers :
         _db.MallMembers.Add(member);
         await _db.SaveChangesAsync(ct);
 
-        var token = _jwtGenerator.GenerateToken(member.Id, member.Phone, "member");
+        var token = _jwtGenerator.GenerateMemberToken(member.Id, member.Phone);
 
         return new MallMemberAuthResponse
         {
@@ -213,7 +213,7 @@ public class MallMemberHandlers :
             Phone = member.Phone,
             Nickname = member.Nickname,
             Avatar = member.Avatar,
-            Role = "member",
+            Scope = "member",
             AvailablePoints = member.AvailablePoints,
             LevelId = member.LevelId
         };
@@ -234,7 +234,7 @@ public class MallMemberHandlers :
         member.MarkLogin();
         await _db.SaveChangesAsync(ct);
 
-        var token = _jwtGenerator.GenerateToken(member.Id, member.Phone, "member");
+        var token = _jwtGenerator.GenerateMemberToken(member.Id, member.Phone);
 
         return new MallMemberAuthResponse
         {
@@ -243,7 +243,7 @@ public class MallMemberHandlers :
             Phone = member.Phone,
             Nickname = member.Nickname,
             Avatar = member.Avatar,
-            Role = "member",
+            Scope = "member",
             AvailablePoints = member.AvailablePoints,
             LevelId = member.LevelId
         };
